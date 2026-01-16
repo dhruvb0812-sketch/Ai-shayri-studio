@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Shayari Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',system-ui;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(270deg,#0f2027,#203a43,#2c5364,#1e3c72);
+  background-size:600% 600%;
+  animation:bgMove 12s ease infinite;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* 🔥 CREDIT STYLE */
+.credit{
+  position:fixed;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:13px;
+  letter-spacing:1px;
+  font-weight:600;
+  background:linear-gradient(90deg,#22c55e,#38bdf8,#a855f7);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:glow 2s ease-in-out infinite alternate,
+             float 4s ease-in-out infinite;
+  z-index:999;
+  pointer-events:none;
+}
+
+@keyframes glow{
+  from{opacity:0.6}
+  to{opacity:1}
+}
+
+@keyframes float{
+  0%{transform:translate(-50%,0)}
+  50%{transform:translate(-50%,-6px)}
+  100%{transform:translate(-50%,0)}
+}
+
+.app{
+  width:92%;
+  max-width:430px;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(18px);
+  padding:25px;
+  border-radius:22px;
+  box-shadow:0 0 40px rgba(0,255,200,0.25);
+  animation:fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h1{
+  text-align:center;
+  margin-bottom:6px;
+  font-size:26px;
+  background:linear-gradient(90deg,#22c55e,#38bdf8);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:13px;
+  opacity:0.8;
+  margin-bottom:15px;
+}
+
+select,button,textarea{
+  width:100%;
+  border:none;
+  outline:none;
+  border-radius:14px;
+  padding:12px;
+  margin-top:12px;
+  font-size:14px;
+}
+
+select{
+  background:#020617;
+  color:white;
+}
+
+button{
+  background:linear-gradient(90deg,#22c55e,#4ade80);
+  color:#000;
+  font-weight:700;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.03);
+  box-shadow:0 0 15px rgba(34,197,94,0.7);
+}
+
+.secondary{
+  background:linear-gradient(90deg,#f43f5e,#fb7185);
+  color:white;
+}
+
+.quote{
+  margin-top:15px;
+  background:#020617;
+  padding:16px;
+  border-radius:16px;
+  min-height:120px;
+  line-height:1.6;
+  text-align:center;
+  white-space:pre-line;
+  animation:fadeUp 0.4s ease;
+}
+
+textarea{
+  resize:none;
+  height:80px;
+  background:#020617;
+  color:white;
+}
+
+.favs{
+  margin-top:18px;
+}
+
+.favs h3{
+  font-size:15px;
+  margin-bottom:8px;
+}
+
+.fav-item{
+  background:#020617;
+  padding:12px 38px 12px 12px; /* right side space */
+  border-radius:12px;
+  font-size:13px;
+  margin-bottom:10px;
+  position:relative;
+  line-height: 1.6;
+}
+
+.fav-item button{
+  position:absolute;
+  top:50%;
+  right:10px;
+  transform:translateY(-50%);
+  width:22px;
+  height:22px;
+  padding:0;
+  border-radius:50%;
+  font-size:14px;
+  background:#ef4444;
+  color:white;
+  border:none;
+  cursor:pointer;
+  line-height:22px;
+}
+
+.fav-item button:hover{
+  background:#dc2626;
+  transform:translateY(-50%) scale(1.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 CREDIT -->
+<div class="credit">MADE BY DHRUV ❤️</div>
+
+<div class="app">
+  <h1>✨ AI Shayari Studio</h1>
+  <div class="subtitle">Generate • Create • Save</div>
+
+  <select id="category">
+    <option value="love">❤️ Love</option>
+    <option value="sad">💔 Sad</option>
+    <option value="motivation">🔥 Motivation</option>
+    <option value="attitude">😎 Attitude</option>
+  </select>
+
+  <button onclick="generate()">Generate Shayari</button>
+
+  <div class="quote" id="quote">Click generate to get shayari ✨</div>
+
+  <button class="secondary" onclick="saveFav()">❤️ Save Favourite</button>
+
+  <textarea id="custom" placeholder="Apni khud ki shayari likho..."></textarea>
+  <button onclick="addCustom()">➕ Add My Shayari</button>
+
+  <div class="favs" id="favBox"></div>
+</div>
+
+<script>
+const shayariData={
+love:{a:["Tumhari ek muskaan se","Tere naam se hi","Tum saath ho to","Dil maanta nahi ke","Teri khamoshi bhi"],
+b:["meri duniya roshan ho jaati hai","har dard halka lagta hai","mohabbat gehri ho jaati hai","dil ko sukoon mil jaata hai","zindagi khoobsurat lagti hai"],
+c:["❤️","✨","jab tum paas hote ho","aur kuch chahiye nahi","yeh ehsaas kaafi hai"]},
+sad:{a:["Khamoshi keh jaati hai","Hum hans to rahe hain","Kuch dard chup rehte hain","Aaj phir yaadein","Dil maan chuka hai"],
+b:["jo lafzon me nahi aate","par dil toot chuka hota hai","jo chupchaap sehne padte hain","aankhon se beh jaati hain","ke shikayat bekaar hai"],
+c:["💔","aur hum chup rahe","bas yaadein reh gayi","jo kabhi khatam nahi hota","aur raat lambi ho gayi"]},
+motivation:{a:["Aaj ka dard","Jo ruk jaate hain","Khud pe bharosa rakh","Mehnat ka raasta","Sapne tab sach hote hain"],
+b:["kal ki taqat ban jaata hai","wahi haar jaate hain","duniya maan hi jaayegi","kabhi aasan nahi hota","jab hausla saath deta hai"],
+c:["🔥","bas chalte raho","jeet pakki hai","rukna mana hai","success zaroor milegi"]},
+attitude:{a:["Hum jhukte nahi","Apna style khud","Naam hi kaafi hai","Sheeshe jaise hain hum","Hum wahi karte hain"],
+b:["yeh duniya jaanti hai","copy sab karte hain","warna kaam bolta hai","todoge to chubh jaayenge","jo hume pasand hai"],
+c:["😎","level alag hai","samjhe?","baaki dekhte reh jaate hain","attitude real hai"]}
+};
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+function generate(){
+  const c=document.getElementById("category").value;
+  const d=shayariData[c];
+  document.getElementById("quote").innerText=
+  `${d.a[Math.floor(Math.random()*d.a.length)]}\n${d.b[Math.floor(Math.random()*d.b.length)]}\n${d.c[Math.floor(Math.random()*d.c.length)]}`;
+}
+
+function addCustom(){
+  const t=document.getElementById("custom").value.trim();
+  if(!t) return alert("Shayari likh bhai 😅");
+  document.getElementById("quote").innerText=t;
+  document.getElementById("custom").value="";
+}
+
+function saveFav(){
+  const q=document.getElementById("quote").innerText;
+  if(!q || q.includes("Click")) return;
+  if(!favs.includes(q)){
+    favs.push(q);
+    localStorage.setItem("favs",JSON.stringify(favs));
+    renderFavs();
+  }
+}
+
+function removeFav(i){
+  favs.splice(i,1);
+  localStorage.setItem("favs",JSON.stringify(favs));
+  renderFavs();
+}
+
+function renderFavs(){
+  const box=document.getElementById("favBox");
+  if(!favs.length){box.innerHTML="";return;}
+  box.innerHTML="<h3>❤️ Favourite Shayari</h3>";
+  favs.forEach((f,i)=>{
+    box.innerHTML+=`<div class="fav-item">${f}<button onclick="removeFav(${i})">✖</button></div>`;
+  });
+}
+renderFavs();
+</script>
+
+</body>
+</html>
